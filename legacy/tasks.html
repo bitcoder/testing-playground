@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tally tasks</title>
+<meta name="claude:search" content="A fictional to-do list app used for software testing practice. Visitors add tasks with a due date and priority, tick them off, edit and delete them, search, filter and sort the list, and see how many are left. Bright orange and white task manager in the style of a simple todo app.">
+<style>
+/* VOICE: brisk, friendly productivity tool
+   IDEA: a tally sheet — each task a row you strike through
+   PICTURE: the working task list itself, front and centre
+   COLOUR/TYPE: tangerine #e85d04 field, white sheet, ink; Overpass
+   LAYOUT: orange band with title and add form, white sheet below */
+:root{color-scheme:light;--o:#e85d04;--o2:#ffd8a8;--bg:#fff7ef;--ink:#2a1608;--mut:#7a5a44;--line:#f0dcc8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:44px;border-radius:8px;border:0;padding:0 16px;cursor:pointer}
+input,select{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:#fff;color:var(--ink)}
+:focus-visible{outline:3px solid #1c7ed6;outline-offset:2px}
+.demo{background:var(--ink);color:#fbe9da;font-size:14px;padding:8px max(5vw,16px);display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.demo a{color:var(--o2)}
+.demo .bug{min-height:30px;padding:0 10px;border-radius:99px;border:1px solid currentColor;background:none;color:inherit;font-size:13px;cursor:pointer}.demo .bug[aria-pressed=false]{opacity:.75}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="demo"><a href="index.html">← All practice sites</a><span>Practice site. Tasks are saved in this browser only.</span><button class="bug" id="bugbtn" type="button" aria-pressed="true">Planted bugs: on</button></div>
+<style>
+.top{background:var(--o);color:#fff;padding:28px max(5vw,16px) 60px}
+.in{max-width:820px;margin:0 auto}
+.top h1{margin:0;font-size:clamp(32px,5vw,48px);line-height:1.05}
+.top p{margin:4px 0 16px;color:#ffe8d6}
+.add{display:grid;grid-template-columns:minmax(0,1fr) 170px 130px auto;gap:8px}
+@media(max-width:640px){.add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.add #t{grid-column:1/-1}.add button{grid-column:1/-1}}
+.add input,.add select{border:0;width:100%}
+.add button{background:var(--ink);color:#fff;font-weight:600}
+.err{color:#fff;font-size:14px;min-height:20px;margin-top:6px}
+</style>
+<div class="top"><div class="in">
+<h1>Tally</h1><p>Keep count of what's left</p>
+<form class="add" id="add" novalidate>
+<input id="t" placeholder="What needs doing?" aria-label="Task title" maxlength="100">
+<input id="d" type="date" aria-label="Due date">
+<select id="p" aria-label="Priority"><option value="2">Medium</option><option value="1">High</option><option value="3">Low</option></select>
+<button type="submit">Add task</button>
+</form>
+<div class="err" id="err" role="alert"></div>
+</div></div>
+<style>
+.sheet{max-width:820px;margin:-40px auto 40px;background:#fff;border-radius:14px;box-shadow:0 12px 40px rgb(122 60 10/.15);padding:18px clamp(14px,3vw,26px);margin-inline:max(16px,calc((100% - 820px)/2))}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.bar input{flex:1 1 200px}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px}
+.seg button{background:none;color:var(--mut);padding:0 12px;min-height:38px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgb(0 0 0/.12)}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
+li input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--o)}
+.ti{font-size:17px;overflow-wrap:anywhere}
+li.done .ti{text-decoration:line-through;color:var(--mut)}
+.meta{font-size:14px;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap}
+.over{color:#c92a2a;font-weight:600}
+.pr{border-radius:99px;padding:0 8px;font-size:13px}
+.pr1{background:#ffe3e3;color:#a61e1e}.pr2{background:var(--o2);color:#8a3b00}.pr3{background:#e7f5ff;color:#1c5d99}
+.ops{display:flex;gap:4px}
+.ops button{background:none;color:var(--mut);padding:0 10px}
+.ops button:hover{color:var(--ink);background:var(--bg)}
+.edit{width:100%}
+.foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:12px;color:var(--mut)}
+.foot button{background:none;color:var(--o);font-weight:600}
+.empty{padding:30px 0;text-align:center;color:var(--mut)}
+.undo{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center}
+.undo[hidden]{display:none}.undo button{background:var(--o);color:#fff}
+</style>
+<div class="sheet">
+<div class="bar"><input id="q" type="search" placeholder="Search tasks" aria-label="Search tasks">
+<div class="seg" role="group" aria-label="Filter"><button data-f="all" aria-pressed="true">All</button><button data-f="active" aria-pressed="false">Active</button><button data-f="done" aria-pressed="false">Done</button></div>
+<select id="s" aria-label="Sort"><option value="new">Newest first</option><option value="due">Due date</option><option value="pri">Priority</option></select></div>
+<ul id="list"></ul>
+<div class="foot"><span id="left"></span><button id="clear">Clear completed</button></div>
+<p class="hint" style="font-size:13px;color:var(--mut);margin:10px 0 0">The starting tasks are sample content.</p>
+</div>
+<div class="undo" id="undo" hidden role="status"><span>Task deleted</span><button id="undoBtn">Undo</button></div>
+<script>
+{
+let BUG=true;try{BUG=localStorage.getItem('playground.bugs')!=='off'}catch(e){}
+if(location.hash==='#fixed')BUG=false;if(location.hash==='#bugs')BUG=true;
+{const b=document.getElementById('bugbtn');b.textContent='Planted bugs: '+(BUG?'on':'off');b.setAttribute('aria-pressed',BUG);b.onclick=()=>{const n=BUG?'off':'on';try{localStorage.setItem('playground.bugs',n)}catch(e){}location.hash=n==='off'?'fixed':'bugs';location.reload();};}
+const $=id=>document.getElementById(id);
+const KEY='tally.tasks.v1';
+const pad=n=>String(n).padStart(2,'0');
+const dmy=d=>`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
+const off=n=>{const t=new Date();return dmy(new Date(t.getFullYear(),t.getMonth(),t.getDate()+n))};
+let tasks;
+try{tasks=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!Array.isArray(tasks))tasks=[
+{id:1,t:'Renew car insurance',due:off(0),p:1,done:false},
+{id:2,t:'Book dentist appointment',due:off(-2),p:2,done:false},
+{id:3,t:'Water the plants',due:off(1),p:3,done:true},
+{id:4,t:'Prepare sprint demo',due:off(12),p:1,done:false},
+{id:5,t:'Return library books',due:off(35),p:3,done:false}];
+let filter='all',editing=null,lastDel=null,undoTimer;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(tasks))}catch(e){}};
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const parseDmy=s=>{if(!s)return null;const[d,m,y]=s.split('/').map(Number);return new Date(y,m-1,d)};
+const pn={1:'High',2:'Medium',3:'Low'};
+function counter(){const n=tasks.filter(t=>!t.done).length;$('left').textContent=`${n} task${n===1?'':'s'} left`;}
+function render(){
+  const q=$('q').value.trim().toLowerCase(),s=$('s').value;
+  let L=tasks.filter(t=>(filter==='all'||(filter==='done')===t.done)&&(BUG?t.t.toLowerCase().startsWith(q):t.t.toLowerCase().includes(q)));
+  if(s==='new')L=[...L].sort((a,b)=>b.id-a.id);
+  if(s==='due')L=[...L].sort(BUG?(a,b)=>(a.due||'~').localeCompare(b.due||'~'):(a,b)=>(parseDmy(a.due)||Infinity)-(parseDmy(b.due)||Infinity));
+  if(s==='pri')L=[...L].sort((a,b)=>a.p-b.p);
+  const n0=new Date(),now=BUG?n0:new Date(n0.getFullYear(),n0.getMonth(),n0.getDate());
+  $('list').innerHTML=L.length?L.map(t=>{
+    const d=parseDmy(t.due),over=d&&!t.done&&d<now;
+    if(editing===t.id)return `<li><span></span><input class="edit" id="ed" value="${esc(t.t)}" aria-label="Edit task title"><span class="ops"><button data-save="${t.id}">Save</button></span></li>`;
+    return `<li class="${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} data-tog="${t.id}" aria-label="Mark ${esc(t.t)} done"><div><div class="ti">${esc(t.t)}</div><div class="meta"><span class="pr pr${t.p}">${pn[t.p]}</span>${t.due?`<span class="${over?'over':''}">${over?'Overdue · ':'Due '}${t.due}</span>`:'<span>No due date</span>'}</div></div><span class="ops"><button data-ed="${t.id}" aria-label="Edit ${esc(t.t)}">Edit</button><button data-del="${t.id}" aria-label="Delete ${esc(t.t)}">Delete</button></span></li>`;
+  }).join(''):`<li class="empty" style="display:block">${tasks.length?'No tasks match.':'Nothing to do. Add your first task above.'}</li>`;
+  if(editing){const e=$('ed');if(e){e.focus();e.onkeydown=k=>{if(k.key==='Enter')commit(editing);if(k.key==='Escape'){editing=null;render();}}}}
+}
+function commit(id){const t=tasks.find(x=>x.id===id),v=$('ed').value;if(!BUG&&!v.trim()){editing=null;render();return;}t.t=BUG?v:v.trim();editing=null;save();render();}
+$('add').addEventListener('submit',e=>{
+  e.preventDefault();const title=BUG?$('t').value:$('t').value.trim();
+  if(title.length===0){$('err').textContent='Give the task a title.';return;}
+  $('err').textContent='';
+  const dv=$('d').value;let due='';if(dv){const[y,m,d]=dv.split('-');due=`${d}/${m}/${y}`;}
+  tasks.push({id:Date.now(),t:title,due,p:+$('p').value,done:false});
+  $('t').value='';$('d').value='';save();render();counter();$('t').focus();
+});
+document.addEventListener('click',e=>{
+  const g=k=>e.target.closest(`[data-${k}]`);let b;
+  if(b=g('tog')){const t=tasks.find(x=>x.id==b.dataset.tog);t.done=!t.done;save();render();counter();}
+  else if(b=g('del')){const i=tasks.findIndex(x=>x.id==b.dataset.del);lastDel={t:tasks[i],i};tasks.splice(i,1);save();render();if(!BUG)counter();$('undo').hidden=false;clearTimeout(undoTimer);undoTimer=setTimeout(()=>$('undo').hidden=true,5000);}
+  else if(b=g('ed')){editing=+b.dataset.ed;render();}
+  else if(b=g('save')){commit(+b.dataset.save);}
+  else if(b=g('f')){filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));render();}
+});
+$('undoBtn').addEventListener('click',()=>{if(lastDel){tasks.splice(lastDel.i,0,lastDel.t);lastDel=null;save();render();counter();}$('undo').hidden=true;});
+$('clear').addEventListener('click',()=>{tasks=tasks.filter(t=>!t.done);save();render();counter();});
+$('q').addEventListener('input',render);$('s').addEventListener('change',render);
+render();counter();
+}
+</script>
+</body>
+</html>

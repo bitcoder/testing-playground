@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pebble &amp; Pine shop</title>
+<meta name="claude:search" content="A fictional outdoor-gear online shop used for software testing practice. Visitors search and filter products, add them to a cart, change quantities, apply a coupon and fill in a checkout form. Green and mustard storefront in the style of a small e-commerce site.">
+<style>
+/* VOICE: cheerful small outdoor shop
+   IDEA: a shop counter — shelf of products on the left, the till receipt on the right
+   PICTURE: the product shelf with drawn items
+   COLOUR/TYPE: forest green, mustard, paper; Overpass
+   LAYOUT: header, demo strip, shelf + receipt columns */
+:root{color-scheme:light;--g:#2f5d50;--m:#e9c46a;--bg:#f7f5ee;--ink:#1f2a26;--mut:#5c6b64;--line:#dcd8cb}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:44px;border-radius:8px;border:0;padding:0 16px;cursor:pointer}
+input,select{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:#fff;color:var(--ink);width:100%}
+:focus-visible{outline:3px solid #d97706;outline-offset:2px}
+.demo{background:var(--ink);color:#f4f1de;font-size:14px;padding:8px max(5vw,16px);display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.demo a{color:var(--m)}
+.demo .bug{min-height:30px;padding:0 10px;border-radius:99px;border:1px solid currentColor;background:none;color:inherit;font-size:13px;cursor:pointer}.demo .bug[aria-pressed=false]{opacity:.75}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="demo"><a href="index.html">← All practice sites</a><span>Practice site. Fictional shop, nothing is charged.</span><button class="bug" id="bugbtn" type="button" aria-pressed="true">Planted bugs: on</button></div>
+<style>
+header{background:var(--g);color:#fff;padding:22px max(5vw,16px)}
+header h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05}
+header p{margin:4px 0 0;color:#d8e6df}
+.banner{background:var(--m);padding:10px max(5vw,16px);font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:28px;padding:28px max(5vw,16px);max-width:1300px;margin:0 auto}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.tools input{flex:2 1 220px}.tools select{flex:1 1 160px;width:auto}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:16px}
+.p{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.p svg{width:100%;height:110px;border-radius:8px}
+.p h3{margin:0;font-size:17px;line-height:1.25}
+.p .price{font-weight:800;white-space:nowrap}
+.p .stock{font-size:14px;color:var(--mut)}
+.p button{background:var(--g);color:#fff;margin-top:auto}
+.p button.off{background:#b9c2bd;color:#4b5550}
+.empty{color:var(--mut);padding:30px 0}
+</style>
+<header><h1>Pebble &amp; Pine</h1><p>Gear for slow walks and long weekends</p></header>
+<div class="banner">Free shipping on orders of €50 and over</div>
+<main>
+<section aria-label="Products">
+<div class="tools"><input id="q" type="search" placeholder="Search products" aria-label="Search products"><select id="cat" aria-label="Category"><option value="">All categories</option><option>Camping</option><option>Clothing</option><option>Kitchen</option></select><select id="sort" aria-label="Sort"><option value="">Featured</option><option value="lo">Price, low to high</option><option value="hi">Price, high to low</option></select></div>
+<div class="shelf" id="shelf"></div>
+</section>
+<style>
+.receipt{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;align-self:start;position:sticky;top:16px}
+@media(max-width:860px){.receipt{position:static}}
+.receipt h2{margin:0 0 12px;font-size:22px}
+.line{display:grid;grid-template-columns:minmax(0,1fr) 64px auto 32px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.line input{min-height:36px;padding:0 6px;text-align:right}
+.line .amt{text-align:right;white-space:nowrap}
+.line button{min-height:32px;padding:0;background:none;color:var(--mut);font-size:20px}
+.row{display:flex;justify-content:space-between;padding:4px 0}
+.row span:last-child{white-space:nowrap}
+.tot{font-weight:800;font-size:20px;border-top:2px solid var(--ink);margin-top:8px;padding-top:8px}
+.coupon{display:flex;gap:8px;margin:14px 0 4px}
+.coupon button{background:var(--m);color:var(--ink);font-weight:600}
+.msg{font-size:14px;min-height:20px;color:var(--mut)}
+.co{width:100%;background:var(--g);color:#fff;font-weight:600;margin-top:12px}
+.co:disabled{opacity:.5;cursor:not-allowed}
+</style>
+<aside class="receipt" aria-label="Cart">
+<h2>Your cart</h2>
+<div id="lines"></div>
+<div class="row"><span>Subtotal</span><span id="sub">€0.00</span></div>
+<div class="row" id="discRow" hidden><span>Discount</span><span id="disc"></span></div>
+<div class="row"><span>Shipping</span><span id="ship">€0.00</span></div>
+<div class="row tot"><span>Total</span><span id="tot">€0.00</span></div>
+<div class="coupon"><input id="code" placeholder="Coupon code" aria-label="Coupon code"><button id="apply">Apply</button></div>
+<div class="msg" id="cmsg">Try code PINE10 for 10% off.</div>
+<button class="co" id="checkout" disabled>Go to checkout</button>
+</aside>
+</main>
+<style>
+.dlg{position:fixed;inset:0;background:rgb(0 0 0/.45);display:grid;place-items:center;padding:16px}
+.dlg[hidden]{display:none}
+.box{background:#fff;border-radius:14px;padding:24px;width:min(100%,460px);max-height:90vh;overflow:auto}
+.box h2{margin:0 0 12px}
+.box label{display:block;font-weight:600;margin-top:12px}
+.err{color:#b42318;font-size:14px;min-height:18px}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.acts .pri{background:var(--g);color:#fff}.acts .sec{background:#ece9df}
+</style>
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="box" id="box">
+<h2 id="dlgT">Checkout</h2>
+<form id="form" novalidate>
+<label for="fn">Full name</label><input id="fn" autocomplete="name"><div class="err" id="e-fn"></div>
+<label for="em">Email</label><input id="em" type="email" autocomplete="email"><div class="err" id="e-em"></div>
+<label for="pc">Postcode (e.g. 3810-193)</label><input id="pc" autocomplete="postal-code"><div class="err" id="e-pc"></div>
+<label for="pay">Payment</label><select id="pay"><option>Card on delivery</option><option>Bank transfer</option></select>
+<div class="acts"><button class="pri" type="submit">Place order</button><button class="sec" type="button" id="cancel">Back to cart</button></div>
+</form>
+</div></div>
+<script>
+{
+let BUG=true;try{BUG=localStorage.getItem('playground.bugs')!=='off'}catch(e){}
+if(location.hash==='#fixed')BUG=false;if(location.hash==='#bugs')BUG=true;
+{const b=document.getElementById('bugbtn');b.textContent='Planted bugs: '+(BUG?'on':'off');b.setAttribute('aria-pressed',BUG);b.onclick=()=>{const n=BUG?'off':'on';try{localStorage.setItem('playground.bugs',n)}catch(e){}location.hash=n==='off'?'fixed':'bugs';location.reload();};}
+const P=[
+{id:1,n:'Granite trail flask',c:'Kitchen',p:18.5,s:12,col:'#6c8a7a',sh:'f'},
+{id:2,n:'Pine wool beanie',c:'Clothing',p:22,s:30,col:'#2f5d50',sh:'b'},
+{id:3,n:'Two-person dome tent',c:'Camping',p:149,s:4,col:'#e9c46a',sh:'t'},
+{id:4,n:'Trail lantern',c:'Camping',p:34.9,s:0,col:'#f4a261',sh:'l'},
+{id:5,n:'Enamel camp mug',c:'Kitchen',p:9.5,s:55,col:'#e76f51',sh:'m'},
+{id:6,n:'Rain shell jacket',c:'Clothing',p:89,s:7,col:'#264653',sh:'j'},
+{id:7,n:'Folding stove kit',c:'Kitchen',p:41,s:9,col:'#8d99ae',sh:'s'},
+{id:8,n:'Merino hiking socks',c:'Clothing',p:15.5,s:40,col:'#a98467',sh:'k'}];
+const art=(x)=>{const d={f:'<rect x="80" y="20" width="40" height="80" rx="10" fill="C"/><rect x="88" y="10" width="24" height="14" rx="3" fill="#333"/>',b:'<path d="M55 85a45 45 0 0 1 90 0z" fill="C"/><rect x="50" y="80" width="100" height="14" rx="5" fill="#1d3b33"/><circle cx="100" cy="36" r="9" fill="#e9c46a"/>',t:'<path d="M40 100L100 25l60 75z" fill="C"/><path d="M85 100l15-30 15 30z" fill="#7a5c13"/>',l:'<rect x="78" y="35" width="44" height="60" rx="8" fill="C"/><circle cx="100" cy="65" r="13" fill="#fff3b0"/><path d="M85 35a15 15 0 0 1 30 0" stroke="#333" stroke-width="4" fill="none"/>',m:'<rect x="70" y="40" width="50" height="55" rx="6" fill="C"/><path d="M120 52h10a10 10 0 0 1 0 22h-10" stroke="C" stroke-width="7" fill="none"/>',j:'<path d="M70 30h60l20 25-14 8v37H64V63l-14-8z" fill="C"/><path d="M100 30v70" stroke="#e9c46a" stroke-width="3"/>',s:'<rect x="60" y="70" width="80" height="25" rx="5" fill="C"/><path d="M80 60c0-12 10-14 10-26M100 60c0-12 10-14 10-26" stroke="#f4a261" stroke-width="5" fill="none"/>',k:'<path d="M85 20h30v55l25 15-10 15-45-20z" fill="C"/>'};return `<svg viewBox="0 0 200 120" aria-hidden="true"><rect width="200" height="120" fill="#eef0e8"/>${d[x.sh].replaceAll('C',x.col)}</svg>`};
+const $=id=>document.getElementById(id);
+const eur=v=>'€'+v.toFixed(2);
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cart=[],discount=0;
+function shelf(){
+  const q=$('q').value.trim(),c=$('cat').value,s=$('sort').value;
+  let L=P.filter(x=>(BUG?x.n.includes(q):x.n.toLowerCase().includes(q.toLowerCase()))&&(!c||x.c===c));
+  if(s==='lo')L=[...L].sort((a,b)=>a.p-b.p);if(s==='hi')L=[...L].sort((a,b)=>b.p-a.p);
+  $('shelf').innerHTML=L.length?L.map(x=>`<article class="p">${art(x)}<h3>${x.n}</h3><span class="price">${eur(x.p)}</span><span class="stock">${x.s?x.s+' in stock':'Out of stock'}</span><button class="${x.s?'':'off'}" ${!x.s&&!BUG?'disabled':''} data-add="${x.id}" aria-label="Add ${x.n} to cart">${x.s?'Add to cart':'Sold out'}</button></article>`).join(''):'<p class="empty">No products match your search.</p>';
+}
+function render(){
+  $('lines').innerHTML=cart.length?cart.map(l=>{const x=P.find(p=>p.id===l.id);return `<div class="line"><span>${x.n}</span><input type="number" ${BUG?'':`min="1" max="${x.s}"`} value="${l.q}" data-q="${l.id}" aria-label="Quantity of ${x.n}"><span class="amt">${eur(x.p*l.q)}</span><button data-rm="${l.id}" aria-label="Remove ${x.n}">×</button></div>`}).join(''):'<p class="msg">Your cart is empty.</p>';
+  const sub=cart.reduce((a,l)=>a+P.find(p=>p.id===l.id).p*l.q,0);
+  const d=sub*discount, after=sub-d;
+  const ship=cart.length===0?0:((BUG?after>50:after>=50)?0:4.95);
+  $('sub').textContent=eur(sub);$('discRow').hidden=!discount;$('disc').textContent='−'+eur(d);
+  $('ship').textContent=ship?eur(ship):'Free';$('tot').textContent=eur(after+ship);
+  $('checkout').disabled=!cart.length;
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-add]');if(a){const id=+a.dataset.add,x=P.find(p=>p.id===id),l=cart.find(c=>c.id===id);if(!BUG&&(!x.s||(l&&l.q>=x.s)))return;l?l.q++:cart.push({id,q:1});render();}
+  const r=e.target.closest('[data-rm]');if(r){cart=cart.filter(c=>c.id!==+r.dataset.rm);render();}
+});
+document.addEventListener('change',e=>{const i=e.target.closest('[data-q]');if(i){const l=cart.find(c=>c.id===+i.dataset.q);l.q=parseInt(i.value)||0;if(!BUG){const s=P.find(p=>p.id===l.id).s;l.q=Math.min(Math.max(l.q,1),s);}render();}});
+['q','cat','sort'].forEach(id=>$(id).addEventListener('input',shelf));
+$('apply').addEventListener('click',()=>{
+  const c=$('code').value.trim().toUpperCase();
+  if(c==='PINE10'){if(!BUG&&discount){$('cmsg').textContent='PINE10 is already applied.';}else{discount=BUG?discount+0.10:0.10;$('cmsg').textContent='PINE10 applied: 10% off.';}}
+  else if(!c){$('cmsg').textContent='Enter a code first.';}
+  else{$('cmsg').textContent='That code is not valid.';}
+  render();
+});
+$('checkout').addEventListener('click',()=>{$('dlg').hidden=false;$('fn').focus();});
+$('cancel').addEventListener('click',()=>{$('dlg').hidden=true;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dlg').hidden=true;});
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();let ok=true;
+  const set=(id,m)=>{$('e-'+id).textContent=m;if(m)ok=false;};
+  set('fn',$('fn').value.trim()?'':'Please enter your name.');
+  set('em',/^\S+@\S+\.\S+$/.test($('em').value)?'':'Please enter a valid email.');
+  set('pc',/^\d{4}-\d{3}$/.test($('pc').value.trim())?'':'Use the format 1234-567.');
+  if(!ok)return;
+  const total=$('tot').textContent;
+  $('box').innerHTML=`<h2>Order placed</h2><p>Thanks, ${BUG?$('fn').value.trim():esc($('fn').value.trim())}. Your order PP-10482 for <b>${total}</b> is on its way to ${$('pc').value.trim()}.</p><p class="msg">Practice site: no order was really made.</p><div class="acts"><button class="pri" onclick="location.reload()">Start again</button></div>`;
+  cart=[];discount=0;render();
+});
+shelf();render();
+}
+</script>
+</body>
+</html>
