@@ -66,7 +66,8 @@ export default function quoteRoutes(db) {
       park: a.park, cover: a.cover, excess: String(a.excess ?? '0'), bd: !!a.bd, cc: !!a.cc,
     };
     const errors = { ...validate(1, { age: a.age, lic: a.lic }, req.bugs), ...validate(2, { make: S.make, year: a.year, value: a.value }, req.bugs) };
-    const q = Object.keys(errors).length ? null : price(S, req.bugs);
+    // BUG: skipping steps via the stepper yields a quote built from empty answers
+    const q = !req.bugs && Object.keys(errors).length ? null : price(S, req.bugs);
     if (!q) return res.status(422).json({ errors, message: 'Some answers are missing or invalid.' });
     const reference = `QI-${Math.floor(Math.random() * 9e5 + 1e5)}`;
     await db.collection('quotes').insertOne({ sessionId: req.sessionId, reference, answers: S, annual: q.annual, monthly: q.monthly, createdAt: new Date() });

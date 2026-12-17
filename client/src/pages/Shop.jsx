@@ -54,7 +54,7 @@ export default function Shop() {
     if (c.id !== id) return c;
     let n = parseInt(raw) || 0;
     if (!bugs) n = Math.min(Math.max(n, 1), c.s);
-    return { ...c, q: n };
+    return { ...c, q: n, rev: (c.rev || 0) + 1 };
   }));
 
   const apply = async () => {
@@ -102,7 +102,7 @@ export default function Shop() {
             {cart.length ? cart.map((l) => (
               <div className="line" key={l.id}>
                 <span>{l.n}</span>
-                <ChangeInput type="number" {...(bugs ? {} : { min: 1, max: l.s })} key={`${l.id}:${l.q}`} defaultValue={l.q} aria-label={`Quantity of ${l.n}`} onCommit={(v) => setQty(l.id, v)} />
+                <ChangeInput type="number" {...(bugs ? {} : { min: 1, max: l.s })} key={`${l.id}:${l.q}:${l.rev || 0}`} defaultValue={l.q} aria-label={`Quantity of ${l.n}`} onCommit={(v) => setQty(l.id, v)} />
                 <span className="amt">{eur(l.p * l.q)}</span>
                 <button onClick={() => setCart(cart.filter((c) => c.id !== l.id))} aria-label={`Remove ${l.n}`}>×</button>
               </div>

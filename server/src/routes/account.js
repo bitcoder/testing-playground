@@ -48,10 +48,11 @@ export default function accountRoutes(db) {
     if (u.locked) return bad(423, 'This account is locked. Contact support to unlock it.');
 
     if (!checkPassword(pw, u.pw)) {
-      const fails = u.fails + 1;
+      // $inc keeps the count correct when attempts overlap
+      const { fails } = await users().findOneAndUpdate({ _id: u._id }, { $inc: { fails: 1 } }, { returnDocument: 'after' });
       // BUG: locks after 3 attempts although the page promises 5
       const locked = fails >= (req.bugs ? 3 : 5);
-      await users().updateOne({ _id: u._id }, { $set: { fails, locked } });
+      if (locked) await users().updateOne({ _id: u._id }, { $set: { locked: true } });
       if (locked) return bad(423, 'Too many attempts. This account is now locked.');
       return bad(401, req.bugs ? 'Incorrect password. Please try again.' : 'Email or password is incorrect.');
     }

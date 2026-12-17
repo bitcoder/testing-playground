@@ -140,3 +140,9 @@ test('quote: young-driver threshold, monthly surcharge and validation follow the
   assert.deepEqual((await v(true)).data.errors, {});
   assert.ok((await v(false)).data.errors.lic);
 });
+
+test('quote: empty answers still get a quote with bugs on, but not when fixed', async () => {
+  const blank = { age: '', lic: '', claims: '0', make: '', year: '', value: '', park: 'street', cover: 'comp', excess: '250', bd: false, cc: false };
+  assert.equal((await tester(true)('POST', '/quote/quotes', { answers: blank })).status, 201);
+  assert.equal((await tester(false)('POST', '/quote/quotes', { answers: blank })).status, 422);
+});

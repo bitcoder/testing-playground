@@ -3,16 +3,28 @@
   "private": true,
   "version": "2.0.0",
   "description": "Five small practice websites with planted bugs, as a React + Express + MongoDB app",
-  "workspaces": ["client", "server"],
+  "workspaces": [
+    "client",
+    "server"
+  ],
   "scripts": {
     "db": "docker compose up -d mongo",
     "db:stop": "docker compose down",
     "dev": "concurrently -n api,web -c blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
     "build": "npm run build -w client",
     "start": "npm start -w server",
-    "test": "npm test -w server"
+    "test": "npm test -w server",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:report": "playwright show-report",
+    "typecheck:e2e": "tsc -p tests/tsconfig.json",
+    "test:e2e:fixed-vs-buggy": "E2E_FIXED_AGAINST=buggy playwright test --grep @fixed --reporter=list",
+    "test:e2e:buggy-vs-fixed": "E2E_BUGGY_AGAINST=fixed playwright test --grep @bug --reporter=list"
   },
   "devDependencies": {
-    "concurrently": "^9.1.0"
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "concurrently": "^9.1.0",
+    "typescript": "^7.0.2"
   }
 }
