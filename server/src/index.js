@@ -12,6 +12,9 @@ try {
   await seedReferenceData(db);
   createApp(db).listen(port, () => console.log(`API ready on http://localhost:${port} (db: ${dbName})`));
 } catch (e) {
-  console.error(`Could not reach MongoDB at ${uri}.\nStart one with "npm run db" (needs Docker) or set MONGODB_URI.\n`, e.message);
+  // Log only the host: the URI usually contains the database password.
+  let host = 'the configured MONGODB_URI';
+  try { host = new URL(uri).host; } catch { /* keep generic text */ }
+  console.error(`Could not reach MongoDB at ${host}.\nStart one with "npm run db" (needs Docker) or set MONGODB_URI.\n`, e.message);
   process.exit(1);
 }

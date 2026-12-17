@@ -19,7 +19,7 @@ npm run db      # MongoDB in Docker (or set MONGODB_URI to your own instance)
 npm run dev     # API on :3001, React dev server on http://localhost:5173
 ```
 
-Production-style (one process serves the built UI and the API on :3001): `npm start`.
+Production-style (one process serves the built UI and the API on :3001): `npm run build && npm start`.
 Integration tests (real Mongo, throwaway database): `npm test`.
 
 Config via environment or `.env` (see `.env.example`): `MONGODB_URI`, `MONGODB_DB`, `PORT`.
