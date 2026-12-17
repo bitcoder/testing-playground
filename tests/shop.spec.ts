@@ -6,7 +6,7 @@ test.describe('Shop (Pebble & Pine)', () => {
     await shop.goto();
   });
 
-  bug('PINE10 can be applied repeatedly and the discounts stack', {
+  bug('S1', 'PINE10 can be applied repeatedly and the discounts stack', {
     description: 'Clicking Apply again with the coupon PINE10 adds another 10% off each time.',
     buggy: async ({ shop }) => {
       await shop.addToCart('Enamel camp mug'); // €9.50
@@ -26,7 +26,7 @@ test.describe('Shop (Pebble & Pine)', () => {
     },
   });
 
-  bug('quantity accepts 0 and negative numbers, giving a negative total', {
+  bug('S2', 'quantity accepts 0 and negative numbers, giving a negative total', {
     description: 'The quantity box accepts 0 and negative numbers, which can make the total negative.',
     buggy: async ({ shop }) => {
       await shop.addToCart('Enamel camp mug');
@@ -43,7 +43,7 @@ test.describe('Shop (Pebble & Pine)', () => {
     },
   });
 
-  bug('an order of exactly €50 is charged shipping', {
+  bug('S3', 'an order of exactly €50 is charged shipping', {
     description: 'The banner says free shipping on orders of €50 and over, but an order of exactly €50 is still charged.',
     buggy: async ({ shop }) => {
       await shop.addToCart('Enamel camp mug'); // 2 x 9.50 = 19
@@ -68,8 +68,8 @@ test.describe('Shop (Pebble & Pine)', () => {
   // The shipping threshold is checked after the coupon in BOTH modes today, so this is a
   // documented behavior rather than a toggle-able defect. It is pinned here so that any
   // change in either direction is noticed.
-  test('known issue: the free-shipping check uses the price after the discount', async ({ shop }) => {
-    test.info().annotations.push({ type: 'bug', description: 'The discount is also taken off before the €50 check.' });
+  test('S4 · known issue: the free-shipping check uses the price after the discount', { tag: '@S4' }, async ({ shop }) => {
+    test.info().annotations.push({ type: 'bug', description: 'S4: the discount is also taken off before the €50 check.' });
     await shop.addToCart('Granite trail flask'); // 18.50
     await shop.addToCart('Merino hiking socks'); // 15.50
     await shop.addToCart('Enamel camp mug');
@@ -83,7 +83,7 @@ test.describe('Shop (Pebble & Pine)', () => {
     await expect(shop.total).toHaveText('€52.65');
   });
 
-  bug('search is case-sensitive', {
+  bug('S5', 'search is case-sensitive', {
     // bugs.md uses "flask", but that is a lowercase word inside "Granite trail flask", so a
     // case-sensitive search still finds it. "pine" only matches "Pine wool beanie" ignoring case.
     description: 'Search is case-sensitive, so "pine" finds nothing although "Pine wool beanie" exists.',
@@ -99,7 +99,7 @@ test.describe('Shop (Pebble & Pine)', () => {
     },
   });
 
-  bug('the sold-out lantern can be added to the cart', {
+  bug('S6', 'the sold-out lantern can be added to the cart', {
     description: 'The "Sold out" lantern can still be added to the cart.',
     buggy: async ({ shop }) => {
       await expect(shop.addToCartButton('Trail lantern')).toBeEnabled();
@@ -112,7 +112,7 @@ test.describe('Shop (Pebble & Pine)', () => {
     },
   });
 
-  bug('quantities can exceed the stock shown', {
+  bug('S7', 'quantities can exceed the stock shown', {
     description: 'Quantities can go above the stock shown.',
     buggy: async ({ shop }) => {
       await expect(shop.productCard('Two-person dome tent')).toContainText('4 in stock');
@@ -129,7 +129,7 @@ test.describe('Shop (Pebble & Pine)', () => {
     },
   });
 
-  bug('HTML in the customer name is rendered on the confirmation', {
+  bug('S8', 'HTML in the customer name is rendered on the confirmation', {
     description: 'A name typed with HTML tags shows up as real HTML on the order confirmation (an injection flaw).',
     buggy: async ({ shop }) => {
       await shop.addToCart('Enamel camp mug');

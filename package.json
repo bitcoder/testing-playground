@@ -19,7 +19,11 @@
     "test:e2e:report": "playwright show-report",
     "typecheck:e2e": "tsc -p tests/tsconfig.json",
     "test:e2e:fixed-vs-buggy": "E2E_FIXED_AGAINST=buggy playwright test --grep @fixed --reporter=list",
-    "test:e2e:buggy-vs-fixed": "E2E_BUGGY_AGAINST=fixed playwright test --grep @bug --reporter=list"
+    "test:e2e:buggy-vs-fixed": "E2E_BUGGY_AGAINST=fixed playwright test --grep @bug --reporter=list",
+    "test:e2e:pairwise": "playwright test tests/pairwise.spec.ts tests/pairwise.generator.spec.ts",
+    "test:e2e:pairwise:raw": "E2E_PAIRWISE_RAW=1 playwright test tests/pairwise.spec.ts --grep \"planted bugs on\" --reporter=list",
+    "test:e2e:threeway": "playwright test tests/pairwise.spec.ts --grep \"Three-way\"",
+    "test:e2e:threeway:raw": "E2E_PAIRWISE_RAW=1 playwright test tests/pairwise.spec.ts --grep \"Three-way quote, planted bugs on\" --reporter=list"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

@@ -39,7 +39,10 @@ function price(S, bugs) {
   if (bugs ? S.age <= 25 : S.age < 25) add('Young driver', base * 0.6);
   if (S.lic < 2) add('New licence', base * 0.25);
   const c = S.claims === '3+' ? 3 : +S.claims;
-  if (c) add(`${S.claims} claim${c > 1 ? 's' : ''}`, base * 0.2 * c);
+  // BUG: a young driver with a new licence and 3+ claims loses the claims loading
+  // (only this three-way combination: each pair of the three is priced correctly)
+  const dropClaims = bugs && S.age < 25 && S.lic < 2 && S.claims === '3+';
+  if (c && !dropClaims) add(`${S.claims} claim${c > 1 ? 's' : ''}`, base * 0.2 * c);
   if (S.value > 10000) add('Car value', (S.value - 10000) * 0.01);
   if (new Date().getFullYear() - S.year > 15) add('Older car', -p * 0.1);
   if (S.park === 'garage') add('Garage parking', -p * 0.05);

@@ -11,7 +11,7 @@ test.describe('Quote (Quill Insurance)', () => {
     await quote.goto();
   });
 
-  bug('a 25-year-old pays the young-driver extra', {
+  bug('Q1', 'a 25-year-old pays the young-driver extra', {
     description: 'The page says drivers aged 25 and over get the standard rate, but a 25-year-old still pays the young-driver extra.',
     buggy: async ({ quote }) => {
       await quote.getQuote({ age: 25, licenceYears: 5 }, CAR);
@@ -25,7 +25,7 @@ test.describe('Quote (Quill Insurance)', () => {
     },
   });
 
-  bug('years holding a licence are not checked against age', {
+  bug('Q2', 'years holding a licence are not checked against age', {
     description: 'Years holding a licence aren\'t checked against age, so a 20-year-old can claim 40 years.',
     buggy: async ({ quote }) => {
       await quote.fillDriver({ age: 20, licenceYears: 40 });
@@ -40,7 +40,7 @@ test.describe('Quote (Quill Insurance)', () => {
     },
   });
 
-  bug('a car made in a future year is accepted', {
+  bug('Q3', 'a car made in a future year is accepted', {
     description: 'A car made in a future year is accepted.',
     buggy: async ({ quote }) => {
       await quote.fillDriver(DRIVER);
@@ -59,7 +59,7 @@ test.describe('Quote (Quill Insurance)', () => {
     },
   });
 
-  bug('going Back to the Car step clears its answers', {
+  bug('Q4', 'going Back to the Car step clears its answers', {
     description: 'Going Back to the Car step clears its answers.',
     buggy: async ({ quote, page }) => {
       await quote.fillDriver(DRIVER);
@@ -83,7 +83,7 @@ test.describe('Quote (Quill Insurance)', () => {
     },
   });
 
-  bug('the step buttons skip validation and give a quote from empty answers', {
+  bug('Q5', 'the step buttons skip validation and give a quote from empty answers', {
     description: 'Clicking the step buttons at the top skips validation, so you can get a quote with nothing filled in.',
     buggy: async ({ quote }) => {
       await quote.step(4).click();
@@ -97,7 +97,7 @@ test.describe('Quote (Quill Insurance)', () => {
     },
   });
 
-  bug('the monthly price includes an 8% charge', {
+  bug('Q6', 'the monthly price includes an 8% charge', {
     description: 'The page says monthly payments cost nothing extra, but the monthly price includes an 8% charge.',
     buggy: async ({ quote }) => {
       await quote.getQuote(DRIVER, CAR);
@@ -108,6 +108,20 @@ test.describe('Quote (Quill Insurance)', () => {
       await quote.getQuote(DRIVER, CAR);
       await expect(quote.annualPrice).toHaveText('€494.00');
       await expect(quote.monthlyPrice).toHaveText('€41.17'); // 494 / 12
+    },
+  });
+
+  bug('Q7', 'a young driver with a new licence and 3+ claims loses the claims loading', {
+    description: 'A driver under 25 with a licence under 2 years and 3 or more claims is quoted without the claims loading (only this three-way combination; any two of the three price correctly).',
+    buggy: async ({ quote }) => {
+      await quote.getQuote({ age: 20, licenceYears: 0 }, CAR, { claims: '3+' });
+      await expect(quote.breakdown).not.toContainText('3 claims');
+      await expect(quote.annualPrice).toHaveText('€913.90'); // (520 + 312 + 130) - 5%
+    },
+    fixed: async ({ quote }) => {
+      await quote.getQuote({ age: 20, licenceYears: 0 }, CAR, { claims: '3+' });
+      await expect(quote.breakdown).toContainText('3+ claims');
+      await expect(quote.annualPrice).toHaveText('€1210.30'); // (520 + 312 + 130 + 312) - 5%
     },
   });
 });

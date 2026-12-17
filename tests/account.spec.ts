@@ -9,7 +9,7 @@ test.describe('Account (Kestrel Cloud)', () => {
     await account.goto();
   });
 
-  bug('a 7-character password is accepted', {
+  bug('A1', 'a 7-character password is accepted', {
     description: 'The password rule says at least 8 characters, but 7 are accepted.',
     buggy: async ({ account }) => {
       await account.signUp({ email: 'seven@example.com', password: 'abcde#1' });
@@ -22,7 +22,7 @@ test.describe('Account (Kestrel Cloud)', () => {
     },
   });
 
-  bug('an email like a@b passes validation', {
+  bug('A2', 'an email like a@b passes validation', {
     description: 'An email like a@b passes validation.',
     buggy: async ({ account }) => {
       await account.signUp({ email: 'a@b', password: STRONG_PASSWORD });
@@ -34,7 +34,7 @@ test.describe('Account (Kestrel Cloud)', () => {
     },
   });
 
-  bug('login errors reveal which emails have an account', {
+  bug('A3', 'login errors reveal which emails have an account', {
     description: 'The login errors are different for an unknown email and a wrong password, so someone could find out which emails have accounts.',
     buggy: async ({ account }) => {
       await account.logIn('nobody@example.com', 'Whatever#1');
@@ -50,7 +50,7 @@ test.describe('Account (Kestrel Cloud)', () => {
     },
   });
 
-  bug('accounts lock after 3 failed attempts instead of 5', {
+  bug('A4', 'accounts lock after 3 failed attempts instead of 5', {
     description: 'The page says accounts lock after 5 failed attempts, but they lock after 3.',
     buggy: async ({ account }) => {
       await expect(account.lockoutHint).toBeVisible();
@@ -71,7 +71,7 @@ test.describe('Account (Kestrel Cloud)', () => {
     },
   });
 
-  bug('the duplicate-email check is case-sensitive', {
+  bug('A5', 'the duplicate-email check is case-sensitive', {
     description: 'Signing up with Demo@kestrel.test creates a second account, because the duplicate check is case-sensitive.',
     buggy: async ({ account }) => {
       await account.signUp({ email: 'Demo@kestrel.test', password: STRONG_PASSWORD });
@@ -83,7 +83,7 @@ test.describe('Account (Kestrel Cloud)', () => {
     },
   });
 
-  bug('the display name is rendered as HTML in the welcome message', {
+  bug('A6', 'the display name is rendered as HTML in the welcome message', {
     description: 'The display name is shown as HTML in the welcome message.',
     buggy: async ({ account }) => {
       await account.signUp({ name: '<i id="injected">Mallory</i>', email: 'mallory@example.com', password: STRONG_PASSWORD });
@@ -100,7 +100,7 @@ test.describe('Account (Kestrel Cloud)', () => {
     },
   });
 
-  bug('"Keep me signed in" does nothing', {
+  bug('A7', '"Keep me signed in" does nothing', {
     description: '"Keep me signed in" does nothing.',
     buggy: async ({ account, page }) => {
       await account.logIn(DEMO.email, DEMO.password, { keepSignedIn: true });

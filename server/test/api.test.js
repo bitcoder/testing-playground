@@ -146,3 +146,13 @@ test('quote: empty answers still get a quote with bugs on, but not when fixed', 
   assert.equal((await tester(true)('POST', '/quote/quotes', { answers: blank })).status, 201);
   assert.equal((await tester(false)('POST', '/quote/quotes', { answers: blank })).status, 422);
 });
+
+test('quote: the claims loading is dropped only for young + new licence + 3+ claims, and only with bugs on', async () => {
+  const quote = (bugs, over) => tester(bugs)('POST', '/quote/quotes', { answers: { age: 20, lic: 0, claims: '3+', make: 'Volvo', year: 2022, value: 8000, park: 'street', cover: 'comp', excess: '0', bd: false, cc: false, ...over } });
+  assert.equal((await quote(false)).data.annual, 520 + 312 + 130 + 312); // young + new licence + 3 claims
+  assert.equal((await quote(true)).data.annual, 520 + 312 + 130); // claims loading missing
+  // any single pair of the three conditions is still priced correctly with bugs on
+  assert.equal((await quote(true, { age: 30 })).data.annual, 520 + 130 + 312);
+  assert.equal((await quote(true, { lic: 5 })).data.annual, 520 + 312 + 312);
+  assert.equal((await quote(true, { claims: '1' })).data.annual, 520 + 312 + 130 + 104);
+});

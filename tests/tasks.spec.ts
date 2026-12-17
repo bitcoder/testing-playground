@@ -10,7 +10,7 @@ test.describe('Tasks (Tally)', () => {
     await tasks.goto();
   });
 
-  bug('a title made only of spaces is accepted', {
+  bug('T1', 'a title made only of spaces is accepted', {
     description: 'A title made only of spaces is accepted.',
     buggy: async ({ tasks }) => {
       await tasks.add('   ');
@@ -24,7 +24,7 @@ test.describe('Tasks (Tally)', () => {
     },
   });
 
-  bug('a task can be edited down to an empty title', {
+  bug('T2', 'a task can be edited down to an empty title', {
     description: 'Editing a task down to an empty title is allowed.',
     buggy: async ({ tasks }) => {
       await tasks.editTitle(DONE_TASK, '');
@@ -37,7 +37,7 @@ test.describe('Tasks (Tally)', () => {
     },
   });
 
-  bug('tasks due today are marked overdue', {
+  bug('T3', 'tasks due today are marked overdue', {
     description: 'Tasks due today are marked as overdue.',
     buggy: async ({ tasks }) => {
       await expect(tasks.row(DUE_TODAY)).toContainText('Overdue');
@@ -48,7 +48,7 @@ test.describe('Tasks (Tally)', () => {
     },
   });
 
-  bug('sorting by due date compares dates as text', {
+  bug('T4', 'sorting by due date compares dates as text', {
     description: 'Sorting by due date compares dates as text in DD/MM format, so a task due later can come first.',
     buggy: async ({ tasks }) => {
       await tasks.add('Due later in 2030', '2030-02-02'); // 02/02/2030
@@ -67,7 +67,7 @@ test.describe('Tasks (Tally)', () => {
     },
   });
 
-  bug('the "tasks left" counter does not update after a delete', {
+  bug('T5', 'the "tasks left" counter does not update after a delete', {
     description: 'The "tasks left" counter doesn\'t update after a delete.',
     buggy: async ({ tasks }) => {
       await expect(tasks.left).toHaveText('4 tasks left');
@@ -83,7 +83,7 @@ test.describe('Tasks (Tally)', () => {
     },
   });
 
-  bug('search only matches the start of a title', {
+  bug('T6', 'search only matches the start of a title', {
     description: 'Search only matches the start of a title.',
     buggy: async ({ tasks }) => {
       await tasks.search('insurance');

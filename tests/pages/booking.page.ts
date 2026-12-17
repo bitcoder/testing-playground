@@ -30,11 +30,15 @@ export class BookingPage {
   }
 
   async chooseRoom(room: RoomName) {
-    await this.afterQuote(() => this.page.getByRole('radio', { name: new RegExp(room) }).check());
+    const radio = this.page.getByRole('radio', { name: new RegExp(room) });
+    if (await radio.isChecked()) return; // already selected: nothing changes, so no new quote
+    await this.afterQuote(() => radio.check());
   }
 
   async setGuests(count: number) {
-    await this.afterQuote(() => this.page.getByLabel('Guests').selectOption(String(count)));
+    const select = this.page.getByLabel('Guests');
+    if ((await select.inputValue()) === String(count)) return;
+    await this.afterQuote(() => select.selectOption(String(count)));
   }
 
   async addBreakfast() {

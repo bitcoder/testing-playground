@@ -41,10 +41,35 @@ Every bug in `bugs.md` is one `bug(...)` case in `tests/*.spec.ts` that runs twi
 | `npm run test:e2e:report` | Open the last HTML report |
 | `npm run test:e2e:fixed-vs-buggy` | Correct-behavior tests against the buggy site. Every one should fail |
 | `npm run test:e2e:buggy-vs-fixed` | Defect tests against the correct site. Every one should fail |
+| `npm run test:e2e:pairwise` | Pairwise suites for booking and quote, both bug modes (green: expected failures are asserted) |
+| `npm run test:e2e:pairwise:raw` | The same, bugs on only, with the expected-failure markers removed so the real failures show in red |
+| `npm run test:e2e:threeway` | Three-way suite for the quote wizard, both bug modes (green: expected failures are asserted) |
+| `npm run test:e2e:threeway:raw` | The same, bugs on only, with the markers removed so the failures show in red |
 | `npm run typecheck:e2e` | Type-check the test code |
 | `npm test` | Server integration tests (separate from Playwright) |
 
 The two cross-check commands prove the tests really catch the defects.
+
+### Pairwise tests
+
+`tests/pairwise.spec.ts` generates a pairwise covering set (every pair of values of every pair of parameters appears at least once) for the booking form (room × guests × breakfast × nights, 16 rows) and the quote wizard (age × licence years × claims × cover × excess × car value × parking, 15 rows), then checks each row against the correct behavior in **both** bug modes.
+
+- Planted bugs **off**: every row passes.
+- Planted bugs **on**: exactly the rows that hit **B5** (family suite × 5 guests), **B7** (breakfast × 2 or more guests) and **Q2** (age × licence years) fail. They are declared as expected failures, so the suite is green, but it turns red if one of them unexpectedly passes or any other row fails.
+- Run `npm run test:e2e:pairwise:raw` to see those failures for real. `--grep @B7` also selects the pairwise rows for that bug.
+- The generator is `tests/support/pairwise.ts`, with its own coverage check in `tests/pairwise.generator.spec.ts`.
+- Deliberately kept out of the factors so they do not mask the three bugs: weekend nights (B6), dates (B1 to B4), age 25 (Q1) and the monthly price (Q6, wrong on every quote). Those have dedicated tests.
+
+### Three-way tests: where pairwise runs out
+
+**Q7** (young driver + new licence + 3 or more claims) only fires when all three conditions hold. Any two of them price correctly, so the 15 pairwise quote rows never exercise it and that suite stays green with the bug planted. `tests/pairwise.spec.ts` therefore also generates a **three-way** set (every combination of values of any three factors, 54 rows against 1,296 for the full product).
+
+| | Rows | Planted bugs on, raw |
+|---|---|---|
+| Pairwise quote | 15 | fails on Q2 only (4 rows) |
+| Three-way quote | 54 | fails on Q2 (16 rows) and **Q7 (3 rows)** |
+
+A guard test pins that the pairwise rows never contain the Q7 combination, so the demonstration cannot weaken silently. Run `npm run test:e2e:threeway:raw` to see it fail. The dedicated test is `Q7` in `tests/quote.spec.ts`.
 
 ### Useful flags
 
@@ -53,6 +78,7 @@ Pass them after `--`, for example `npm run test:e2e -- --grep @bug`.
 | Flag | Use |
 |---|---|
 | `--grep @bug` / `--grep @fixed` | Only the defect tests, or only the correct-behavior tests |
+| `--grep @S3` | One bug by its `bugs.md` ID (`S`hop, `A`ccount, `B`ooking, `T`asks, `Q`uote), both modes |
 | `--grep "coupon"` | Tests whose title matches, for example a single bug |
 | `tests/shop.spec.ts` | Only one site's spec file |
 | `--headed` | Watch the browser |
@@ -97,5 +123,3 @@ is stored per browser, keyed by an anonymous id in `localStorage`, so several pe
 can test at once. **Reset my demo data** on the hub wipes it (for example, to unlock the demo account).
 
 The original static pages are kept in `legacy/`.
-# testing-playground
-# testing-playground

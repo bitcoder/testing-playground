@@ -12,7 +12,7 @@ test.describe('Booking (Ria Lodge)', () => {
     await booking.goto();
   });
 
-  bug('check-out before check-in gives negative nights and can be confirmed', {
+  bug('B1', 'check-out before check-in gives negative nights and can be confirmed', {
     description: 'A check-out date before check-in gives negative nights and a negative total, and the booking can still be confirmed.',
     buggy: async ({ booking }) => {
       await booking.setDates('2030-01-10', '2030-01-07'); // 3 nights backwards, double room at €85
@@ -28,7 +28,7 @@ test.describe('Booking (Ria Lodge)', () => {
     },
   });
 
-  bug('dates in the past are allowed', {
+  bug('B2', 'dates in the past are allowed', {
     description: 'Dates in the past are allowed.',
     buggy: async ({ booking }) => {
       await booking.setDates('2020-03-02', '2020-03-04');
@@ -44,7 +44,7 @@ test.describe('Booking (Ria Lodge)', () => {
     },
   });
 
-  bug('stays longer than 14 nights are allowed', {
+  bug('B3', 'stays longer than 14 nights are allowed', {
     description: 'Stays longer than the 14-night limit are allowed.',
     buggy: async ({ booking }) => {
       await booking.setDates('2030-03-04', '2030-03-24'); // 20 nights
@@ -58,7 +58,7 @@ test.describe('Booking (Ria Lodge)', () => {
     },
   });
 
-  bug('zero-night stays are priced at €0', {
+  bug('B4', 'zero-night stays are priced at €0', {
     description: 'Zero-night stays at €0 are allowed.',
     buggy: async ({ booking }) => {
       await booking.setDates('2030-03-04', '2030-03-04');
@@ -74,7 +74,7 @@ test.describe('Booking (Ria Lodge)', () => {
     },
   });
 
-  bug('the family suite rejects 5 guests', {
+  bug('B5', 'the family suite rejects 5 guests', {
     description: 'The family suite is described as sleeping up to 5, but 5 guests are rejected.',
     buggy: async ({ booking, page }) => {
       await expect(page.getByText('Sleeps up to 5, two bedrooms')).toBeVisible();
@@ -90,7 +90,7 @@ test.describe('Booking (Ria Lodge)', () => {
     },
   });
 
-  bug('the weekend rate hits Saturday and Sunday instead of Friday and Saturday', {
+  bug('B6', 'the weekend rate hits Saturday and Sunday instead of Friday and Saturday', {
     description: 'The weekend rate is applied to Saturday and Sunday nights instead of Friday and Saturday.',
     buggy: async ({ booking }) => {
       await booking.setDates(FRI, MON); // nights: Fri, Sat, Sun
@@ -110,7 +110,7 @@ test.describe('Booking (Ria Lodge)', () => {
     },
   });
 
-  bug('breakfast is charged per night, not per guest per night', {
+  bug('B7', 'breakfast is charged per night, not per guest per night', {
     description: 'Breakfast is charged per night, not per guest per night.',
     buggy: async ({ booking }) => {
       await booking.setDates(FRI, SUN); // 2 nights, 2 guests by default
