@@ -41,9 +41,9 @@ Every bug in `bugs.md` is one `bug(...)` case in `tests/*.spec.ts` that runs twi
 | `npm run test:e2e:report` | Open the last HTML report |
 | `npm run test:e2e:fixed-vs-buggy` | Correct-behavior tests against the buggy site. Every one should fail |
 | `npm run test:e2e:buggy-vs-fixed` | Defect tests against the correct site. Every one should fail |
-| `npm run test:e2e:pairwise` | Pairwise suites for booking and quote, both bug modes (green: expected failures are asserted) |
+| `npm run test:e2e:pairwise` | Only the `@pairwise` tests: the booking and quote pairwise rows in both bug modes, plus the generator checks (green: expected failures are asserted) |
 | `npm run test:e2e:pairwise:raw` | The same, bugs on only, with the expected-failure markers removed so the real failures show in red |
-| `npm run test:e2e:threeway` | Three-way suite for the quote wizard, both bug modes (green: expected failures are asserted) |
+| `npm run test:e2e:threeway` | Only the `@threeway` tests: the quote three-way rows in both bug modes, plus the generator checks (green: expected failures are asserted) |
 | `npm run test:e2e:threeway:raw` | The same, bugs on only, with the markers removed so the failures show in red |
 | `npm run typecheck:e2e` | Type-check the test code |
 | `npm test` | Server integration tests (separate from Playwright) |

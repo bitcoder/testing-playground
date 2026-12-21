@@ -181,11 +181,11 @@ quoteSuite('Three-way quote', 'QT3', quoteTriples, ['@threeway']);
 // contain the combination keeps the demonstration honest: if the generator ever changed and
 // started hitting it, this would say so instead of silently weakening the point.
 test.describe('Q7 only appears at three-way strength', () => {
-  test('the pairwise quote rows never exercise the Q7 combination', () => {
+  test('the pairwise quote rows never exercise the Q7 combination', { tag: '@pairwise' }, () => {
     expect(quotePairs.filter(highRisk)).toEqual([]);
   });
 
-  test('the three-way quote rows do', () => {
+  test('the three-way quote rows do', { tag: '@threeway' }, () => {
     expect(quoteTriples.filter(highRisk).length).toBeGreaterThan(0);
   });
 });
