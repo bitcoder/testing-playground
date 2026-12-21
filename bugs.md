@@ -73,7 +73,7 @@ Tests: [`tests/tasks.spec.ts`](tests/tasks.spec.ts)
 
 ## Quote — Quill Insurance
 
-Tests: [`tests/quote.spec.ts`](tests/quote.spec.ts)
+Tests: [`tests/quote.spec.ts`](tests/quote.spec.ts). The correct behavior, rule by rule: [`docs/quote-business-rules.md`](docs/quote-business-rules.md).
 
 | # | Bug |
 |---|---|
@@ -84,3 +84,70 @@ Tests: [`tests/quote.spec.ts`](tests/quote.spec.ts)
 | Q5 | Clicking the step buttons at the top skips validation, so you can get a quote with nothing filled in. |
 | Q6 | The page says monthly payments cost nothing extra, but the monthly price includes an 8% charge. |
 | Q7 | A driver under 25 with a licence under 2 years and 3 or more claims is quoted without the claims loading.<br>*A three-way bug: any two of the three conditions price correctly, so pairwise testing misses it and only 3-way (or a deliberate combination) finds it.* |
+
+
+# N-way bugs
+
+## 2-way bug, foundable with pairwise testing
+
+On the Ria Lodge website, the booking has a 2-way interaction bug.
+
+
+B5: family suite rejects 5 guests
+
+| Row | Combination | Expected | Actual |
+|---|---|---|---|
+| BK-15 | Family suite, 5 guests (no breakfast, 3 nights) | No capacity error (the suite sleeps up to 5) | "The family suite sleeps up to 4." |
+
+Only the **pair Family suite × 5 guests** triggers this. The price is correct.
+
+
+
+## 3-way bug(s), foundable with n-wise testing
+
+
+On the quote application of the Quill Insure website, there's a 3-way related bug.
+
+Q7 is the quote wizard bug where all three of these must hold at once:
+
+| Condition | Field in the wizard |
+|---|---|
+| Young driver | Age under 25 |
+| New licence | Years holding a licence under 2 |
+| Heavy claims history | Claims in the last 5 years = "3+" |
+
+What goes wrong: the "3+ claims" loading (+60% of the base cover price) is left out, so the quote is too low. The check is in price() in server/src/routes/quote.js, as bugs && S.age < 25 && S.lic < 2 && S.claims === '3+'.
+
+**Worked example**
+
+Age 20, licence 0 years, 3+ claims, comprehensive cover, excess €0, €8,000 car, street parking ("make" can be "volvo", "year made"=2026):
+
+| Line | Expected | Buggy site |
+|---|---|---|
+| Base cover | €520.00 | €520.00 |
+| Young driver (+60%) | +€312.00 | +€312.00 |
+| New licence (+25%) | +€130.00 | +€130.00 |
+| 3+ claims (+60%) | +€312.00 | missing |
+| Annual | €1,274.00 | €962.00 |
+
+The dedicated test (Q7 in tests/quote.spec.ts) uses the wizard's default cover and excess instead, giving €1,210.30 expected against €913.90 actual.
+
+Why it's a 3-way bug
+
+Any two of the three conditions price correctly. The server test checks this directly by changing one condition at a time while the bug is on:
+- Not young (age 30): the claims loading is applied.
+- Licence of 5 years: the claims loading is applied.
+- Only 1 claim: the claims loading is applied.
+
+A tester who varies two inputs and keeps the third at a safe value never sees it. Age 20 with a 0-year licence is also valid, since 0 is below the Q2 limit of age − 17 = 3. So this isn't confused with Q2.
+
+Why pairwise misses it and 3-way finds it
+
+In the quote suite's factors, the only values that satisfy all three conditions are age=20, licence=0 and claims=3+. The other four factors (cover, excess, car value, parking) are free, so 36 of the 1,296 full combinations hit the bug, about 2.8%.
+
+| Suite | Rows | Rows that hit Q7 |
+|---|---|---|
+| Pairwise quote | 15 | 0, so the suite stays green with the bug planted |
+| Three-way quote | 54 | 3: QT3-03, QT3-45, QT3-54 |
+
+A guard test pins that the pairwise rows never contain this combination, so the demo can't weaken silently if the generator changes. To see the failures yourself, run npm run test:e2e:threeway:raw.

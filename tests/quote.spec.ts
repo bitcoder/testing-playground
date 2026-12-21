@@ -12,6 +12,7 @@ test.describe('Quote (Quill Insurance)', () => {
   });
 
   bug('Q1', 'a 25-year-old pays the young-driver extra', {
+    rules: ['QR-17', 'QR-25'],
     description: 'The page says drivers aged 25 and over get the standard rate, but a 25-year-old still pays the young-driver extra.',
     buggy: async ({ quote }) => {
       await quote.getQuote({ age: 25, licenceYears: 5 }, CAR);
@@ -26,6 +27,7 @@ test.describe('Quote (Quill Insurance)', () => {
   });
 
   bug('Q2', 'years holding a licence are not checked against age', {
+    rules: ['QR-2', 'QR-11'],
     description: 'Years holding a licence aren\'t checked against age, so a 20-year-old can claim 40 years.',
     buggy: async ({ quote }) => {
       await quote.fillDriver({ age: 20, licenceYears: 40 });
@@ -41,6 +43,7 @@ test.describe('Quote (Quill Insurance)', () => {
   });
 
   bug('Q3', 'a car made in a future year is accepted', {
+    rules: ['QR-5', 'QR-11'],
     description: 'A car made in a future year is accepted.',
     buggy: async ({ quote }) => {
       await quote.fillDriver(DRIVER);
@@ -60,6 +63,7 @@ test.describe('Quote (Quill Insurance)', () => {
   });
 
   bug('Q4', 'going Back to the Car step clears its answers', {
+    rules: ['QR-12'],
     description: 'Going Back to the Car step clears its answers.',
     buggy: async ({ quote, page }) => {
       await quote.fillDriver(DRIVER);
@@ -84,6 +88,7 @@ test.describe('Quote (Quill Insurance)', () => {
   });
 
   bug('Q5', 'the step buttons skip validation and give a quote from empty answers', {
+    rules: ['QR-13'],
     description: 'Clicking the step buttons at the top skips validation, so you can get a quote with nothing filled in.',
     buggy: async ({ quote }) => {
       await quote.step(4).click();
@@ -98,6 +103,7 @@ test.describe('Quote (Quill Insurance)', () => {
   });
 
   bug('Q6', 'the monthly price includes an 8% charge', {
+    rules: ['QR-25', 'QR-26'],
     description: 'The page says monthly payments cost nothing extra, but the monthly price includes an 8% charge.',
     buggy: async ({ quote }) => {
       await quote.getQuote(DRIVER, CAR);
@@ -112,6 +118,7 @@ test.describe('Quote (Quill Insurance)', () => {
   });
 
   bug('Q7', 'a young driver with a new licence and 3+ claims loses the claims loading', {
+    rules: ['QR-19', 'QR-27'],
     description: 'A driver under 25 with a licence under 2 years and 3 or more claims is quoted without the claims loading (only this three-way combination; any two of the three price correctly).',
     buggy: async ({ quote }) => {
       await quote.getQuote({ age: 20, licenceYears: 0 }, CAR, { claims: '3+' });

@@ -60,6 +60,10 @@ The two cross-check commands prove the tests really catch the defects.
 - The generator is `tests/support/pairwise.ts`, with its own coverage check in `tests/pairwise.generator.spec.ts`.
 - Deliberately kept out of the factors so they do not mask the three bugs: weekend nights (B6), dates (B1 to B4), age 25 (Q1) and the monthly price (Q6, wrong on every quote). Those have dedicated tests.
 
+### Quote business rules
+
+[`docs/quote-business-rules.md`](docs/quote-business-rules.md) lists every rule of the quote wizard (validation, flow, pricing order, output) with an ID (`QR-1` to `QR-28`), boundary values and verified examples. Tests carry the IDs they check as tags, so `--grep @QR-19` runs everything that checks the claims loading. The doc's **Tests** column shows which rules have tests and which are still gaps, and `tests/rules-catalog.spec.ts` fails if the doc and the tags disagree.
+
 ### Three-way tests: where pairwise runs out
 
 **Q7** (young driver + new licence + 3 or more claims) only fires when all three conditions hold. Any two of them price correctly, so the 15 pairwise quote rows never exercise it and that suite stays green with the bug planted. `tests/pairwise.spec.ts` therefore also generates a **three-way** set (every combination of values of any three factors, 54 rows against 1,296 for the full product).
@@ -79,6 +83,7 @@ Pass them after `--`, for example `npm run test:e2e -- --grep @bug`.
 |---|---|
 | `--grep @bug` / `--grep @fixed` | Only the defect tests, or only the correct-behavior tests |
 | `--grep @S3` | One bug by its `bugs.md` ID (`S`hop, `A`ccount, `B`ooking, `T`asks, `Q`uote), both modes |
+| `--grep @QR-17` | One quote business rule by its ID from [`docs/quote-business-rules.md`](docs/quote-business-rules.md) |
 | `--grep "coupon"` | Tests whose title matches, for example a single bug |
 | `tests/shop.spec.ts` | Only one site's spec file |
 | `--headed` | Watch the browser |

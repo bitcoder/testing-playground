@@ -104,6 +104,18 @@ type QuoteRow = { age: number; licenceYears: number; claims: '0' | '1' | '3+'; c
 const licenceTooLong = (r: QuoteRow) => r.licenceYears > r.age - 17;
 // Q7: young (under 25) AND new licence (under 2 years) AND 3+ claims, all three at once.
 const highRisk = (r: QuoteRow) => r.age < 25 && r.licenceYears < 2 && r.claims === '3+';
+/** The business rules (docs/quote-business-rules.md) a generated row exercises, from its own values. */
+function quoteRules(r: QuoteRow): string[] {
+  if (licenceTooLong(r)) return ['QR-2', 'QR-11'];
+  const rules = ['QR-3', 'QR-7', 'QR-8', 'QR-9', 'QR-16', 'QR-25'];
+  if (r.age < 25) rules.push('QR-17');
+  if (r.licenceYears < 2) rules.push('QR-18');
+  if (r.claims !== '0') rules.push('QR-19');
+  if (r.carValue > 10000) rules.push('QR-20');
+  if (r.parking === 'garage') rules.push('QR-22');
+  if (r.excess !== '0') rules.push('QR-23');
+  return rules;
+}
 const quoteBugs = (r: QuoteRow): string[] => (licenceTooLong(r) ? ['Q2'] : highRisk(r) ? ['Q7'] : []);
 
 /** The annual price the wizard should show when the planted bugs are off. */
@@ -132,7 +144,7 @@ function quoteSuite(name: string, prefix: string, rows: QuoteRow[], tags: string
 
       rows.forEach((row, i) => {
         const bugs = quoteBugs(row);
-        test(`${prefix}-${pad(i + 1)} · ${label(row)}`, { tag: [...tags, ...bugs.map((b) => `@${b}`)] }, async ({ quote }) => {
+        test(`${prefix}-${pad(i + 1)} · ${label(row)}`, { tag: [...tags, ...bugs.map((b) => `@${b}`), ...quoteRules(row).map((r) => `@${r}`)] }, async ({ quote }) => {
           if (mode === 'on' && bugs.length) {
             test.info().annotations.push({ type: 'bug', description: bugs.join(' + ') });
             test.fail(!RAW, `Expected to fail while ${bugs.join(' and ')} is planted`);
