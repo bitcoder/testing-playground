@@ -42,13 +42,29 @@ Every bug in `bugs.md` is one `bug(...)` case in `tests/*.spec.ts` that runs twi
 | `npm run test:e2e:fixed-vs-buggy` | Correct-behavior tests against the buggy site. Every one should fail |
 | `npm run test:e2e:buggy-vs-fixed` | Defect tests against the correct site. Every one should fail |
 | `npm run test:e2e:pairwise` | Only the `@pairwise` tests: the booking and quote pairwise rows in both bug modes, plus the generator checks (green: expected failures are asserted) |
-| `npm run test:e2e:pairwise:raw` | The same, bugs on only, with the expected-failure markers removed so the real failures show in red |
+| `npm run test:e2e:pairwise:raw` | Only the pairwise rows with bugs **on**, with the expected-failure markers removed so the real failures show in red (a subset of the line above, see [normal vs raw](#normal-vs-raw-runs)) |
 | `npm run test:e2e:threeway` | Only the `@threeway` tests: the quote three-way rows in both bug modes, plus the generator checks (green: expected failures are asserted) |
-| `npm run test:e2e:threeway:raw` | The same, bugs on only, with the markers removed so the failures show in red |
+| `npm run test:e2e:threeway:raw` | Only the three-way rows with bugs **on**, with the markers removed so the failures show in red (a subset of the line above, see [normal vs raw](#normal-vs-raw-runs)) |
 | `npm run typecheck:e2e` | Type-check the test code |
 | `npm test` | Server integration tests (separate from Playwright) |
 
 The two cross-check commands prove the tests really catch the defects.
+
+### Normal vs raw runs
+
+The pairwise and three-way scripts each come in two forms. The **raw** form is not a second copy of the same tests: it runs a subset of them, and treats the bug-on failures differently.
+
+| Script | Runs | Tests | Result |
+|---|---|---|---|
+| `test:e2e:pairwise` | booking rows (16) and quote rows (15), each in both bug modes, plus 3 generator checks and the Q7 guard | 66 | All pass |
+| `test:e2e:pairwise:raw` | the 31 pairwise rows with bugs **on** only | 31 | 10 fail (B5, B7, Q2), 21 pass |
+| `test:e2e:threeway` | quote rows (54) in both bug modes, plus 3 generator checks and the Q7 guard | 112 | All pass |
+| `test:e2e:threeway:raw` | the 54 three-way rows with bugs **on** only | 54 | 19 fail (Q2, Q7), 35 pass |
+
+- **Normal:** the bug-on rows that hit a known bug are declared as expected failures, so a failing row counts as a pass. The run goes green, and goes red only if one of them unexpectedly passes or any other row fails.
+- **Raw:** `E2E_PAIRWISE_RAW=1` removes those markers, so the same rows report their real failures. It leaves out the bugs-off rows and the supporting checks, because it only exists to show what the bugs look like.
+- Use the normal scripts to check that the suite still behaves as designed. Use the raw ones to show which combinations expose which bug.
+- The counts come from the factor lists in `tests/pairwise.spec.ts`, so they change if you add values to a factor.
 
 ### Pairwise tests
 
